@@ -2,14 +2,14 @@ const SUPABASE_URL = "https://jayuntjicgthjvxwjhpg.supabase.co";
 const SUPABASE_KEY = "sb_publishable_0Peqh40V-jcLQpk5wnEcSQ_0f2cQamw";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = (s) => document.querySelector(s);
-const state = { entries: [], goals: [], user: null, filter: "all", syncing: false, timer: null };
+const state = { entries: [], goals: [], user: null, filter: "all", syncing: false, syncTimer: null, toastTimer: null };
 const euro = n => new Intl.NumberFormat("de-DE",{style:"currency",currency:"EUR"}).format(Number(n)||0);
 const safe = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function toast(message){const el=$("#toast");el.textContent=message;el.classList.add("show");clearTimeout(state.timer);state.timer=setTimeout(()=>el.classList.remove("show"),2600)}
+function toast(message){const el=$("#toast");el.textContent=message;el.classList.add("show");clearTimeout(state.toastTimer);state.toastTimer=setTimeout(()=>el.classList.remove("show"),2600)}
 function setSync(label,ok=false){$("#sync-label").textContent=label;$("#sync-dot").style.background=ok?"#38c995":"#f0ad4e"}
 function saveLocal(){localStorage.setItem("cashly-data",JSON.stringify({entries:state.entries,goals:state.goals}))}
 function loadLocal(){try{const d=JSON.parse(localStorage.getItem("cashly-data")||"{}");state.entries=Array.isArray(d.entries)?d.entries:[];state.goals=Array.isArray(d.goals)?d.goals:[]}catch{state.entries=[];state.goals=[]}}
-function scheduleSync(){saveLocal();if(!state.user)return;clearTimeout(state.timer);state.timer=setTimeout(syncCloud,650)}
+function scheduleSync(){saveLocal();if(!state.user)return;clearTimeout(state.syncTimer);state.syncTimer=setTimeout(syncCloud,650)}
 async function syncCloud(){if(!state.user||state.syncing)return;state.syncing=true;setSync("Synchronisiere …");const data={entries:state.entries,goals:state.goals};const {error}=await db.from("cashly_data").upsert({user_id:state.user.id,data,updated_at:new Date().toISOString()},{onConflict:"user_id"});state.syncing=false;if(error){setSync("Sync fehlgeschlagen");toast("Cloud-Sync fehlgeschlagen: "+error.message)}else setSync("Synchronisiert",true)}
 async function loadCloud(){if(!state.user)return;setSync("Lade Cloud-Daten …");const {data,error}=await db.from("cashly_data").select("data").eq("user_id",state.user.id).maybeSingle();if(error){setSync("Cloud nicht erreichbar");toast("Daten konnten nicht geladen werden.");return}if(data?.data){state.entries=Array.isArray(data.data.entries)?data.data.entries:[];state.goals=Array.isArray(data.data.goals)?data.data.goals:[];saveLocal()}else await syncCloud();render();setSync("Synchronisiert",true)}
 function render(){const total=state.entries.reduce((a,x)=>a+Number(x.amount||0),0);const cash=state.entries.filter(x=>x.type==="cash").reduce((a,x)=>a+Number(x.amount||0),0);const card=state.entries.filter(x=>x.type==="card").reduce((a,x)=>a+Number(x.amount||0),0);$("#total-balance").textContent=euro(total);$("#cash-total").textContent=euro(cash);$("#card-total").textContent=euro(card);$("#goal-total").textContent=state.goals.length;renderEntries();renderGoals();renderRecent()}
