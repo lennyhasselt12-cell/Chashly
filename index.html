@@ -1,73 +1,37 @@
 <!doctype html>
 <html lang="de">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#101b33">
-  <meta name="description" content="Cashly – behalte dein Geld, deine Listen und Sparziele im Blick.">
-  <title>Cashly – Dein Geld im Überblick</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23101b33'/%3E%3Ctext x='50' y='69' text-anchor='middle' font-size='60' font-family='Arial' font-weight='700' fill='%2378a8ff'%3EC%3C/text%3E%3C/svg%3E">
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="styles.css">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script defer src="app.js"></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10171d"><meta name="description" content="Cashly – dein Geld, deine Listen und Sparziele an einem Ort.">
+<title>Cashly – Dein Geld im Überblick</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="styles.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script><script defer src="app.js"></script>
 </head>
 <body>
-  <div class="app-shell">
-    <aside class="sidebar" id="sidebar">
-      <a class="brand" href="#" aria-label="Cashly Startseite"><span class="brand-mark">C</span><span>Cashly</span></a>
-      <div class="nav-label">MENÜ</div>
-      <nav class="nav">
-        <button class="nav-item active" data-page="overview"><span>▦</span> Übersicht</button>
-        <button class="nav-item" data-page="lists"><span>☷</span> Geldlisten</button>
-        <button class="nav-item" data-page="savings"><span>◎</span> Sparziele</button>
-        <button class="nav-item" data-page="settings"><span>⚙</span> Einstellungen</button>
-      </nav>
-      <div class="sidebar-bottom">
-        <div class="sync-indicator"><i id="sync-dot"></i><span id="sync-label">Nicht angemeldet</span></div>
-        <button class="account-mini" id="account-open"><span class="avatar" id="avatar">?</span><span><b id="account-name">Gastmodus</b><small id="account-email">Lokal auf diesem Gerät</small></span><span class="more">···</span></button>
-      </div>
-    </aside>
-    <main class="main">
-      <header class="topbar">
-        <button class="mobile-menu" id="mobile-menu" aria-label="Menü öffnen">☰</button>
-        <div><div class="eyebrow" id="date-label">DEIN FINANZÜBERBLICK</div><h1 id="page-title">Übersicht</h1></div>
-        <button class="primary top-add" id="quick-add">＋ Neuer Eintrag</button>
-      </header>
-      <section class="page active" id="page-overview">
-        <div class="welcome"><div><p class="eyebrow light">SCHÖN, DASS DU DA BIST</p><h2>Dein Geld. <em>Dein Überblick.</em></h2><p>Alles Wichtige an einem Ort – einfach und übersichtlich.</p></div><div class="welcome-icon">€</div></div>
-        <div class="stats-grid">
-          <article class="stat-card balance-card"><div class="stat-head"><span>Gesamt verfügbar</span><span class="stat-icon">€</span></div><strong id="total-balance">0,00 €</strong><small>Alle erfassten Geldbeträge</small></article>
-          <article class="stat-card"><div class="stat-head"><span>Bargeld</span><span class="stat-icon">◉</span></div><strong id="cash-total">0,00 €</strong><small>Münzen und Scheine</small></article>
-          <article class="stat-card"><div class="stat-head"><span>Kartengeld</span><span class="stat-icon">▰</span></div><strong id="card-total">0,00 €</strong><small>Auf deinen Karten</small></article>
-          <article class="stat-card"><div class="stat-head"><span>Sparziele</span><span class="stat-icon">◎</span></div><strong id="goal-total">0</strong><small>Aktive Ziele</small></article>
-        </div>
-        <div class="content-grid">
-          <section class="panel"><div class="panel-head"><div><h3>Deine Geldlisten</h3><p>Deine zuletzt erfassten Beträge</p></div><button class="text-button" data-goto="lists">Alle anzeigen →</button></div><div id="recent-list" class="recent-list"><div class="empty-state"><span>☷</span><b>Noch keine Einträge</b><p>Lege deinen ersten Geldbetrag an.</p></div></div></section>
-          <section class="panel"><div class="panel-head"><div><h3>Sparfortschritt</h3><p>So nah bist du deinen Zielen</p></div><button class="text-button" data-goto="savings">Ansehen →</button></div><div id="goal-preview" class="goal-preview"><div class="empty-state"><span>◎</span><b>Noch keine Sparziele</b><p>Erstelle ein Ziel und verfolge deinen Fortschritt.</p></div></div></section>
-        </div>
-      </section>
-      <section class="page" id="page-lists">
-        <div class="section-intro"><div><h2>Deine Geldlisten</h2><p>Erfasse Bargeld, Kartengeld und weitere Beträge.</p></div><button class="primary" id="add-entry">＋ Eintrag hinzufügen</button></div>
-        <div class="filter-row"><button class="filter active" data-filter="all">Alle</button><button class="filter" data-filter="cash">Bargeld</button><button class="filter" data-filter="card">Karte</button><button class="filter" data-filter="other">Sonstiges</button></div>
-        <div id="entries-list" class="entries-list"></div>
-      </section>
-      <section class="page" id="page-savings">
-        <div class="section-intro"><div><h2>Deine Sparziele</h2><p>Setze dir Ziele und behalte deinen Fortschritt im Blick.</p></div><button class="primary" id="add-goal">＋ Sparziel erstellen</button></div>
-        <div id="goals-list" class="goals-grid"></div>
-      </section>
-      <section class="page" id="page-settings">
-        <div class="section-intro"><div><h2>Einstellungen</h2><p>Verwalte dein Konto und deine Cashly-Daten.</p></div></div>
-        <div class="settings-grid">
-          <section class="panel"><div class="panel-head"><div><h3>Dein Konto</h3><p>Cloud-Synchronisierung über Supabase</p></div></div><div id="auth-status" class="auth-status">Du nutzt Cashly gerade ohne Konto. Melde dich an, um deine Daten geräteübergreifend zu synchronisieren.</div><div class="button-row"><button class="primary" id="login-open">Anmelden</button><button class="secondary" id="signup-open">Konto erstellen</button><button class="secondary hidden" id="logout">Abmelden</button></div></section>
-          <section class="panel"><div class="panel-head"><div><h3>Daten</h3><p>Deine Einträge bleiben in deinem Konto gespeichert.</p></div></div><button class="secondary full" id="export-data">Daten exportieren (JSON)</button><button class="danger-outline full" id="clear-data">Alle lokalen Daten löschen</button></section>
-        </div>
-      </section>
-    </main>
-  </div>
-  <div class="modal-backdrop hidden" id="modal-backdrop">
-    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><button class="modal-close" id="modal-close" aria-label="Schließen">×</button><p class="eyebrow">CASHLY</p><h2 id="modal-title">Eintrag hinzufügen</h2><div id="modal-content"></div></section>
-  </div>
-  <div class="toast" id="toast" role="status"></div>
-</body>
-</html>
+<div class="shell">
+<aside class="sidebar" id="sidebar">
+<a class="brand" href="#" id="brand-home"><span class="brand-mark">C</span><span>cashly<span class="dot">.</span></span></a>
+<div class="nav-label">DEIN BEREICH</div>
+<nav><button class="nav active" data-page="home">⌂ <span>Meine Listen</span></button><button class="nav" data-page="activity">↗ <span>Aktivitäten</span></button><button class="nav" data-page="settings">⚙ <span>Einstellungen</span></button></nav>
+<div class="side-bottom"><div class="sync"><i id="sync-dot"></i><span id="sync-label">Lokal gespeichert</span></div><button class="account" id="account-open"><b id="avatar">G</b><span><strong id="account-name">Gastmodus</strong><small id="account-email">Nur auf diesem Gerät</small></span><span class="more">···</span></button></div>
+</aside>
+<main class="main">
+<header class="topbar"><button class="mobile-menu" id="mobile-menu">☰</button><div><div class="eyebrow">DEIN GELD. DEIN ÜBERBLICK.</div><h1 id="page-title">Meine Listen</h1></div><button class="primary" id="new-list">＋ Neue Liste</button></header>
+<section class="page active" id="page-home">
+<div class="welcome"><div><small>WILLKOMMEN BEI CASHLY</small><h2>Dein Geld. <em>Deine Ziele.</em></h2><p>Behalte deine Geldlisten im Blick – ganz einfach und an einem Ort.</p></div><div class="welcome-mark">€</div></div>
+<div class="section-head"><div><h2>Deine Geldlisten</h2><p>Tippe auf eine Liste, um Münzen und Scheine zu zählen.</p></div><button class="soft" id="sort-lists">↕ Sortieren</button></div>
+<div id="lists-grid" class="lists-grid"></div><div id="empty-lists" class="empty hidden"><div class="empty-icon">＋</div><b>Deine erste Liste wartet schon</b><p>Erstelle zum Beispiel „3D-Drucker“, „Bargeld“ oder „Urlaub“.</p><button class="primary" id="empty-create">Erste Liste erstellen</button></div>
+</section>
+<section class="page" id="page-detail">
+<div class="detail-toolbar"><button class="soft" id="back-home">← Alle Listen</button><button class="soft" id="edit-list">Bearbeiten ···</button></div>
+<div class="detail-hero"><div class="detail-ident"><div class="list-avatar big" id="detail-avatar">💰</div><div><div class="eyebrow">DEINE GELDLISTE</div><h2 id="detail-name">Liste</h2></div></div><div class="detail-total" id="detail-total">0,00 €</div><div class="goal-meta" id="goal-meta">Kein Sparziel festgelegt</div><div class="goal-track hidden" id="goal-track"><span id="goal-fill"></span></div></div>
+<div class="money-toolbar"><div class="segmented"><button class="active" data-money-tab="coins">Münzen</button><button data-money-tab="bills">Scheine</button><button data-money-tab="card">Karte</button><button data-money-tab="other">Sonstiges</button></div><div class="mode"><button class="active" id="mode-add">＋</button><button id="mode-subtract">−</button></div></div>
+<div id="money-grid" class="money-grid"></div><div class="detail-bottom"><button class="secondary" id="custom-amount">＋ Freier Betrag</button><button class="secondary" id="show-history">↶ Verlauf</button></div>
+</section>
+<section class="page" id="page-activity"><div class="section-head"><div><h2>Letzte Aktivitäten</h2><p>Deine letzten Änderungen in allen Listen.</p></div></div><div class="panel" id="activity-list"></div></section>
+<section class="page" id="page-settings"><div class="section-head"><div><h2>Einstellungen</h2><p>Konto, Synchronisierung und Datensicherung.</p></div></div>
+<div class="settings-grid"><section class="panel"><div class="panel-head"><div><h3>Dein Cashly-Konto</h3><p>Synchronisiere deine Listen auf mehreren Geräten.</p></div><span class="panel-icon">☁</span></div><p id="auth-status" class="auth-status">Du nutzt Cashly ohne Konto. Deine Daten bleiben lokal auf diesem Gerät.</p><div class="button-row"><button class="primary" id="login-open">Anmelden</button><button class="secondary" id="signup-open">Konto erstellen</button><button class="secondary hidden" id="logout">Abmelden</button></div></section>
+<section class="panel"><div class="panel-head"><div><h3>Datensicherung</h3><p>Exportiere deine Listen oder spiele eine Sicherung ein.</p></div><span class="panel-icon">⇧</span></div><div class="button-stack"><button class="secondary full" id="export-data">Daten exportieren (JSON)</button><label class="secondary full file-label">Sicherung importieren<input type="file" id="import-data" accept="application/json"></label></div><p class="tiny">Deine Cloud-Daten sind an dein angemeldetes Konto gebunden. Teile dein Passwort niemals.</p></section></div></section>
+</main></div>
+<div class="backdrop hidden" id="modal-backdrop"><section class="modal" role="dialog" aria-modal="true"><button class="close" id="modal-close">×</button><div class="eyebrow">CASHLY</div><h2 id="modal-title">Neue Liste</h2><div id="modal-content"></div></section></div><div class="toast" id="toast" role="status"></div>
+</body></html>
